@@ -20,7 +20,9 @@ let eventCollection;
 async function connectToMongoDB() {
   try {
     if (!eventCollection) {
+      console.log("Connecting to MongoDB..."); // ✅ Render লগে দেখার জন্য
       await client.connect();
+      console.log("MongoDB Connected Successfully!"); // ✅ Render লগে দেখার জন্য
       const db = client.db("winteraid");
       eventCollection = db.collection("events");
     }
@@ -110,7 +112,7 @@ app.post("/events", verifyToken, async (req, res) => {
   }
 });
 
-// ✅ 4. JOIN EVENT (Protected) - ক্রিয়েটর চেক যোগ করা হলো
+// 4. JOIN EVENT (Protected)
 app.post("/events/:id/join", verifyToken, async (req, res) => {
   try {
     const eventId = req.params.id;
@@ -123,17 +125,14 @@ app.post("/events/:id/join", verifyToken, async (req, res) => {
     const event = await eventCollection.findOne({ _id: new ObjectId(eventId) });
     if (!event) return res.status(404).send({ message: "Event not found" });
 
-    // ✅ নতুন চেক: নিজের ইভেন্টে জয়েন করা যাবে না
     if (event.creatorEmail === userEmail) {
       return res.status(403).send({ message: "You cannot join your own event!" });
     }
 
-    // চেক করা হচ্ছে ইউজার আগেই জয়েন করেছে কিনা
     if (event.participants && event.participants.includes(userEmail)) {
       return res.status(400).send({ message: "You have already joined this event!" });
     }
 
-    // participants অ্যারেতে ইউজারের ইমেইল পুশ করা হচ্ছে
     await eventCollection.updateOne(
       { _id: new ObjectId(eventId) },
       { $push: { participants: userEmail } }
@@ -159,12 +158,11 @@ app.get("/my-events", verifyToken, async (req, res) => {
   }
 });
 
-// ✅ 6. GET MY JOINED EVENTS (Protected) - নতুন রাউট
+// 6. GET MY JOINED EVENTS (Protected)
 app.get("/my-joined-events", verifyToken, async (req, res) => {
   try {
     const userEmail = req.user.email;
     
-    // যেসব ইভেন্টের participants অ্যারেতে এই ইউজারের ইমেইল আছে, সেগুলো খুঁজবে
     const events = await eventCollection
       .find({ participants: userEmail }) 
       .sort({ createdAt: -1 })
@@ -193,7 +191,7 @@ app.put("/events/:id", verifyToken, async (req, res) => {
       return res.status(403).send({ message: "You can only edit your own events!" });
     }
 
-    const { _id, participants, ...updateData } = req.body; // ✅ participants আপডেট থেকে বাদ দেওয়া হলো
+    const { _id, participants, ...updateData } = req.body;
 
     const result = await eventCollection.updateOne(
       { _id: new ObjectId(eventId) },
@@ -229,10 +227,11 @@ app.delete("/events/:id", verifyToken, async (req, res) => {
   }
 });
 
-if (process.env.NODE_ENV !== "production") {
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
-}
+// ✅ Render-এর জন্য সার্ভার চালু করা (কন্ডিশন ছাড়াই)
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+}).on('error', (err) => {
+  console.error("Server failed to start:", err);
+});
 
 export default app;
