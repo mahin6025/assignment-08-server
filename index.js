@@ -12,17 +12,15 @@ app.use(cors({
 }));
 app.use(express.json());
 
-const port = process.env.PORT || 8000;
-
 const client = new MongoClient(process.env.MONGODB_URI);
 let eventCollection;
 
 async function connectToMongoDB() {
   try {
     if (!eventCollection) {
-      console.log("Connecting to MongoDB..."); // ✅ Render লগে দেখার জন্য
+      console.log("Connecting to MongoDB...");
       await client.connect();
-      console.log("MongoDB Connected Successfully!"); // ✅ Render লগে দেখার জন্য
+      console.log("MongoDB Connected Successfully!");
       const db = client.db("winteraid");
       eventCollection = db.collection("events");
     }
@@ -227,11 +225,5 @@ app.delete("/events/:id", verifyToken, async (req, res) => {
   }
 });
 
-// ✅ Render-এর জন্য সার্ভার চালু করা (কন্ডিশন ছাড়াই)
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-}).on('error', (err) => {
-  console.error("Server failed to start:", err);
-});
-
+// ✅ Vercel-এর জন্য শুধু export default app; (app.listen নেই)
 export default app;
