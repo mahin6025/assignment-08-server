@@ -4,6 +4,7 @@ import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
+const port = process.env.PORT || 8000;
 const app = express();
 
 app.use(cors({
@@ -13,7 +14,9 @@ app.use(cors({
 app.use(express.json());
 
 const client = new MongoClient(process.env.MONGODB_URI);
-let eventCollection;
+ const db = client.db("winteraid");
+  const eventCollection = db.collection("events");
+
 
 async function connectToMongoDB() {
   try {
@@ -31,14 +34,14 @@ async function connectToMongoDB() {
   }
 }
 
-app.use(async (req, res, next) => {
-  try {
-    await connectToMongoDB();
-    next();
-  } catch (error) {
-    res.status(500).json({ error: "Database connection failed" });
-  }
-});
+// app.use(async (req, res, next) => {
+//   try {
+//     // await connectToMongoDB();
+//     next();
+//   } catch (error) {
+//     res.status(500).json({ error: "Database connection failed" });
+//   }
+// });
 
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -223,7 +226,15 @@ app.delete("/events/:id", verifyToken, async (req, res) => {
   } catch (err) {
     res.status(500).send({ message: "Failed to delete event" });
   }
+
 });
+ 
+  app.listen(port, () => {
+    console.log(`amar server chole ${port}`);
+  });
+
+
+
 
 // ✅ Vercel-এর জন্য শুধু export default app; (app.listen নেই)
 export default app;
