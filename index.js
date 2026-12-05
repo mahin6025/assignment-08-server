@@ -8,7 +8,7 @@ const port = process.env.PORT || 8000;
 const app = express();
 
 app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:3000",
+  origin:["http://localhost:3000", "https://assignment-08-client-six.vercel.app"],
   credentials: true
 }));
 app.use(express.json());
